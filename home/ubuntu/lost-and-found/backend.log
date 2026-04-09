@@ -1,0 +1,16 @@
+Building...
+/home/ubuntu/lost-and-found/Backend/Program.cs(75,19): warning CS8618: Non-nullable property 'Name' must contain a non-null value when exiting constructor. Consider declaring the property as nullable. [/home/ubuntu/lost-and-found/Backend/Backend.csproj]
+/home/ubuntu/lost-and-found/Backend/Program.cs(76,19): warning CS8618: Non-nullable property 'Description' must contain a non-null value when exiting constructor. Consider declaring the property as nullable. [/home/ubuntu/lost-and-found/Backend/Backend.csproj]
+/home/ubuntu/lost-and-found/Backend/Program.cs(77,19): warning CS8618: Non-nullable property 'Location' must contain a non-null value when exiting constructor. Consider declaring the property as nullable. [/home/ubuntu/lost-and-found/Backend/Backend.csproj]
+/home/ubuntu/lost-and-found/Backend/Program.cs(78,19): warning CS8618: Non-nullable property 'Date' must contain a non-null value when exiting constructor. Consider declaring the property as nullable. [/home/ubuntu/lost-and-found/Backend/Backend.csproj]
+/home/ubuntu/lost-and-found/Backend/Program.cs(79,19): warning CS8618: Non-nullable property 'Contact' must contain a non-null value when exiting constructor. Consider declaring the property as nullable. [/home/ubuntu/lost-and-found/Backend/Backend.csproj]
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://0.0.0.0:5000
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /home/ubuntu/lost-and-found/Backend
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...

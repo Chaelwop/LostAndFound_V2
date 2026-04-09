@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lost and Found - Admin Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; padding: 2rem; margin: 0; }
+        .container { background: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 100%; max-width: 1100px; margin: 0 auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        h2 { color: #333; margin: 0; }
+        .logout-btn { padding: 0.5rem 1rem; background-color: #dc3545; border: none; border-radius: 4px; color: white; cursor: pointer; text-decoration: none; font-size: 0.9rem; }
+        .logout-btn:hover { background-color: #c82333; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { padding: 0.75rem; border-bottom: 1px solid #eee; text-align: left; }
+        th { background-color: #f8f9fa; color: #666; }
+        .delete-btn { padding: 0.25rem 0.5rem; background-color: #dc3545; border: none; border-radius: 4px; color: white; cursor: pointer; font-size: 0.8rem; margin-left: 5px; }
+        .delete-btn:hover { background-color: #c82333; }
+        .found-btn { padding: 0.25rem 0.5rem; background-color: #28a745; border: none; border-radius: 4px; color: white; cursor: pointer; font-size: 0.8rem; }
+        .found-btn:hover { background-color: #218838; }
+        .status-badge { padding: 0.2rem 0.5rem; border-radius: 12px; font-size: 0.75rem; font-weight: bold; }
+        .status-pending { background-color: #fff3cd; color: #856404; }
+        .status-found { background-color: #d4edda; color: #155724; }
+        .no-items { text-align: center; color: #999; margin-top: 2rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>Admin Dashboard</h2>
+            <button onclick="logout()" class="logout-btn">Logout</button>
+        </div>
+        <div id="itemsContainer">
+            <table id="itemsTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Item Name</th>
+                        <th>Description</th>
+                        <th>Location</th>
+                        <th>Date/Time</th>
+                        <th>Contact</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="itemsBody">
+                    <!-- Data will be loaded here -->
+                </tbody>
+            </table>
+            <div id="noItems" class="no-items" style="display:none;">No lost items reported yet.</div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "/lost";
+
+        // Check login
+        if (!localStorage.getItem("admin")) {
+            window.location.href = "admin.html";
+        }
+
+        async function fetchItems() {
+            try {
+                const response = await fetch(API_URL);
+                if (response.ok) {
+                    const items = await response.json();
+                    renderItems(items);
+                }
+            } catch (error) {
+                console.error("Error:", error);
+                alert("Failed to load items. Check if the backend is running.");
+            }
+        }
+
+        function renderItems(items) {
+            const body = document.getElementById('itemsBody');
+            const noItemsDiv = document.getElementById('noItems');
+            const table = document.getElementById('itemsTable');
+            
+            body.innerHTML = "";
+            
+            if (items.length === 0) {
+                table.style.display = "none";
+                noItemsDiv.style.display = "block";
+                return;
+            }
+
+            table.style.display = "table";
+            noItemsDiv.style.display = "none";
+
+            items.forEach(item => {
+                const statusClass = item.status === "Found" ? "status-found" : "status-pending";
+                const foundButton = item.status === "Pending" 
+                    ? `<button class="found-btn" onclick="updateStatus(${item.id}, 'Found')">Mark Found</button>`
+                    : `<button class="found-btn" style="background-color:#6c757d" onclick="updateStatus(${item.id}, 'Pending')">Revert to Pending</button>`;
+
+                const row = `
+                    <tr>
+                        <td>${item.id}</td>
+                        <td>${item.name}</td>
+                        <td>${item.description}</td>
+                        <td>${item.location}</td>
+                        <td>${item.date}</td>
+                        <td>${item.contact}</td>
+                        <td><span class="status-badge ${statusClass}">${item.status}</span></td>
+                        <td>
+                            ${foundButton}
+                            <button class="delete-btn" onclick="deleteItem(${item.id})">Delete</button>
+                        </td>
+                    </tr>
+                `;
+                body.innerHTML += row;
+            });
+        }
+
+        async function updateStatus(id, newStatus) {
+            try {
+                const response = await fetch(`${API_URL}/${id}/status`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ status: newStatus })
+                });
+
+                if (response.ok) {
+                    fetchItems(); // Refresh list
+                } else {
+                    alert("Failed to update status.");
+                }
+            } catch (error) {
+                console.error("Error:", error);
+                alert("Server error.");
+            }
+        }
+
+        async function deleteItem(id) {
+            if (!confirm("Are you sure you want to delete this item?")) return;
+
+            try {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: "DELETE"
+                });
+
+                if (response.ok) {
+                    fetchItems(); // Refresh list
+                } else {
+                    alert("Failed to delete item.");
+                }
+            } catch (error) {
+                console.error("Error:", error);
+                alert("Server error.");
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem("admin");
+            window.location.href = "admin.html";
+        }
+
+        // Initial load
+        fetchItems();
+    </script>
+</body>
+</html>
